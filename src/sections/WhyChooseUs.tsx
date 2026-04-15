@@ -10,20 +10,17 @@ const reasons = [
     title: '成熟的專業知識',
     description: '25年永續發展領域深耕，累積豐富的產業經驗與專業知識，為企業提供最適切的解決方案。',
     icon: TrendingUp,
-    position: 'top-left'
   },
   {
     title: '可衡量的影響力',
     description: '建立完善的績效評估機制，確保每一個專案都能產生具體、可量化的永續影響。',
     icon: CheckCircle2,
-    position: 'right'
   },
   {
     title: '全球覆蓋網絡',
     description: '服務遍及50個國家，具備跨文化、跨產業的服務能力，協助企業接軌國際永續標準。',
     icon: Globe,
-    position: 'bottom-left'
-  }
+  },
 ];
 
 export default function WhyChooseUs() {
@@ -35,132 +32,84 @@ export default function WhyChooseUs() {
   useEffect(() => {
     const section = sectionRef.current;
     const image = imageRef.current;
-    const cards = cardsRef.current;
+    const cards = cardsRef.current.filter(Boolean);
 
     if (!section || !image) return;
 
-    // Image animation
     const imageTrigger = ScrollTrigger.create({
       trigger: section,
       start: 'top 80%',
       onEnter: () => {
         gsap.fromTo(image,
-          { scale: 0, rotation: -180, opacity: 0 },
-          { scale: 1, rotation: 0, opacity: 1, duration: 1.2, ease: 'back.out(1.7)' }
+          { scale: 0.6, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 1, ease: 'back.out(1.5)' }
         );
       },
-      once: true
+      once: true,
     });
     triggersRef.current.push(imageTrigger);
 
-    // Cards animation
-    cards.forEach((card, index) => {
+    cards.forEach((card, i) => {
       if (!card) return;
-      
-      const cardTrigger = ScrollTrigger.create({
+      const t = ScrollTrigger.create({
         trigger: section,
         start: 'top 70%',
         onEnter: () => {
           gsap.fromTo(card,
-            { x: index === 1 ? 100 : -100, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.8, delay: 0.3 + index * 0.15, ease: 'power3.out' }
+            { y: 40, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.7, delay: i * 0.15, ease: 'power3.out' }
           );
         },
-        once: true
+        once: true,
       });
-      triggersRef.current.push(cardTrigger);
-    });
-
-    // Floating animation for cards
-    cards.forEach((card, index) => {
-      if (!card) return;
-      gsap.to(card, {
-        y: Math.sin(index) * 10,
-        duration: 3 + index * 0.5,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut'
-      });
+      triggersRef.current.push(t);
     });
 
     return () => {
-      triggersRef.current.forEach(trigger => trigger.kill());
+      triggersRef.current.forEach(t => t.kill());
       triggersRef.current = [];
     };
   }, []);
 
   return (
-    <section 
+    <section
       id="why-us"
       ref={sectionRef}
-      className="relative w-full py-24 lg:py-32 bg-[#f5f7f5] overflow-hidden"
+      className="relative w-full py-20 lg:py-32 bg-[#f5f7f5] overflow-hidden"
     >
-      {/* Background decorations */}
-      <div className="absolute top-20 left-10 w-64 h-64 bg-[#d7f7d7] rounded-full blur-3xl opacity-40" />
-      <div className="absolute bottom-20 right-10 w-64 h-64 bg-[#3a7d3e]/10 rounded-full blur-3xl opacity-40" />
+      <div className="absolute top-20 left-10 w-48 h-48 lg:w-64 lg:h-64 bg-[#d7f7d7] rounded-full blur-3xl opacity-40" />
+      <div className="absolute bottom-20 right-10 w-48 h-48 lg:w-64 lg:h-64 bg-[#3a7d3e]/10 rounded-full blur-3xl opacity-40" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="inline-block text-[#3a7d3e] font-semibold text-sm tracking-wider uppercase mb-4">
+        {/* Header */}
+        <div className="text-center max-w-3xl mx-auto mb-12 lg:mb-16">
+          <span className="inline-block text-[#3a7d3e] font-semibold text-sm tracking-wider uppercase mb-3">
             選擇我們
           </span>
-          <h2 
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6"
+          <h2
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4"
             style={{ fontFamily: 'Montserrat, sans-serif' }}
           >
             為何選擇<span className="text-[#3a7d3e]">我們</span>
           </h2>
-          <p className="text-lg text-gray-600">
+          <p className="text-base sm:text-lg text-gray-600">
             專業、經驗、影響力，是我們的核心競爭優勢
           </p>
         </div>
 
-        {/* Content Grid */}
-        <div className="grid lg:grid-cols-3 gap-8 items-center">
-          {/* Left Column */}
-          <div className="space-y-8">
-            {reasons.filter((_, i) => i !== 1).map((reason, index) => {
-              const Icon = reason.icon;
-              return (
-                <div
-                  key={index}
-                  ref={(el) => { cardsRef.current[index === 0 ? 0 : 2] = el; }}
-                  className="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300"
-                  style={{ opacity: 0 }}
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-[#d7f7d7] flex items-center justify-center flex-shrink-0 group-hover:bg-[#3a7d3e] transition-colors">
-                      <Icon className="w-6 h-6 text-[#3a7d3e] group-hover:text-white transition-colors" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-[#3a7d3e] transition-colors">
-                        {reason.title}
-                      </h3>
-                      <p className="text-gray-600 text-sm leading-relaxed">
-                        {reason.description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        {/* Mobile: Center image first, then cards */}
+        {/* Desktop: 3-column layout */}
+        <div className="flex flex-col lg:grid lg:grid-cols-3 lg:gap-8 lg:items-center gap-8">
 
-          {/* Center Image */}
-          <div 
+          {/* Center image — mobile: centered, desktop: middle column (order-2) */}
+          <div
             ref={imageRef}
-            className="relative flex justify-center"
+            className="flex justify-center order-first lg:order-2"
             style={{ opacity: 0 }}
           >
-            <div className="relative w-80 h-80 lg:w-96 lg:h-96">
-              {/* Outer ring */}
-              <div className="absolute inset-0 rounded-full border-2 border-dashed border-[#3a7d3e]/30 animate-spin-slow" style={{ animationDuration: '30s' }} />
-              
-              {/* Middle ring */}
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 xl:w-96 xl:h-96">
+              <div className="absolute inset-0 rounded-full border-2 border-dashed border-[#3a7d3e]/30 animate-spin-slow" />
               <div className="absolute inset-4 rounded-full border border-[#5a9d5e]/20" />
-              
-              {/* Image container */}
               <div className="absolute inset-8 rounded-full overflow-hidden shadow-2xl">
                 <img
                   src="/why-choose-us.jpg"
@@ -169,44 +118,68 @@ export default function WhyChooseUs() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#3a7d3e]/30 to-transparent" />
               </div>
-
-              {/* Floating badges */}
-              <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-white rounded-full px-4 py-2 shadow-lg">
+              <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-white rounded-full px-4 py-1.5 shadow-lg whitespace-nowrap">
                 <span className="text-[#3a7d3e] font-bold text-sm">ESG Expert</span>
               </div>
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#3a7d3e] rounded-full px-4 py-2 shadow-lg">
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#3a7d3e] rounded-full px-4 py-1.5 shadow-lg whitespace-nowrap">
                 <span className="text-white font-bold text-sm">Since 1999</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column */}
-          <div className="flex items-center justify-center lg:justify-start">
-            {reasons.filter((_, i) => i === 1).map((reason, index) => {
+          {/* Cards — mobile: stacked below image, desktop: left & right columns */}
+          {/* Left card (desktop col 1) */}
+          <div className="order-2 lg:order-1 space-y-6">
+            {[reasons[0], reasons[2]].map((reason, i) => {
               const Icon = reason.icon;
               return (
                 <div
-                  key={index}
-                  ref={(el) => { cardsRef.current[1] = el; }}
-                  className="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 w-full"
+                  key={i}
+                  ref={(el) => { cardsRef.current[i === 0 ? 0 : 2] = el; }}
+                  className="group bg-white rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300"
                   style={{ opacity: 0 }}
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-[#d7f7d7] flex items-center justify-center flex-shrink-0 group-hover:bg-[#3a7d3e] transition-colors">
-                      <Icon className="w-6 h-6 text-[#3a7d3e] group-hover:text-white transition-colors" />
+                    <div className="w-11 h-11 rounded-xl bg-[#d7f7d7] flex items-center justify-center flex-shrink-0 group-hover:bg-[#3a7d3e] transition-colors">
+                      <Icon className="w-5 h-5 text-[#3a7d3e] group-hover:text-white transition-colors" />
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-[#3a7d3e] transition-colors">
+                      <h3 className="text-lg font-bold text-gray-900 mb-1.5 group-hover:text-[#3a7d3e] transition-colors">
                         {reason.title}
                       </h3>
-                      <p className="text-gray-600 text-sm leading-relaxed">
-                        {reason.description}
-                      </p>
+                      <p className="text-gray-600 text-sm leading-relaxed">{reason.description}</p>
                     </div>
                   </div>
                 </div>
               );
             })}
+          </div>
+
+          {/* Right card (desktop col 3) */}
+          <div className="order-3 lg:order-3">
+            {(() => {
+              const reason = reasons[1];
+              const Icon = reason.icon;
+              return (
+                <div
+                  ref={(el) => { cardsRef.current[1] = el; }}
+                  className="group bg-white rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300"
+                  style={{ opacity: 0 }}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-xl bg-[#d7f7d7] flex items-center justify-center flex-shrink-0 group-hover:bg-[#3a7d3e] transition-colors">
+                      <Icon className="w-5 h-5 text-[#3a7d3e] group-hover:text-white transition-colors" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900 mb-1.5 group-hover:text-[#3a7d3e] transition-colors">
+                        {reason.title}
+                      </h3>
+                      <p className="text-gray-600 text-sm leading-relaxed">{reason.description}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </div>
