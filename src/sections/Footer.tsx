@@ -89,13 +89,12 @@ export default function Footer() {
               {t('footer.cta.start')}
               <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button
+            <button
               onClick={scrollToContact}
-              variant="outline"
-              className="border-white/30 text-white hover:bg-white/10 px-8 py-6 text-lg rounded-full transition-all duration-300"
+              className="border border-white/30 text-white hover:bg-white/10 px-8 py-6 text-lg rounded-full transition-all duration-300 bg-transparent cursor-pointer"
             >
               {t('footer.cta.contact')}
-            </Button>
+            </button>
           </div>
         </div>
       </div>
