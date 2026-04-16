@@ -15,6 +15,9 @@ import Stats from './sections/Stats';
 import WhyChooseUs from './sections/WhyChooseUs';
 import Projects from './sections/Projects';
 import Testimonials from './sections/Testimonials';
+import ESGData from './sections/ESGData';
+import News from './sections/News';
+import Reports from './sections/Reports';
 import Footer from './sections/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -74,6 +77,9 @@ function App() {
         <WhyChooseUs />
         <Projects />
         <Testimonials />
+        <ESGData />
+        <News />
+        <Reports />
         <Contact />
       </main>
       <Footer />
