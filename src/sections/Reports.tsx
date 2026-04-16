@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FileText, Download, Calendar, Tag, ExternalLink } from 'lucide-react';
+import { FileText, Download, Calendar, Tag } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -154,13 +154,14 @@ export default function Reports() {
                         {/* Download Button */}
                         <a
                           href={report.fileUrl}
+                          download
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-2 px-4 py-2 bg-[#3a7d3e] hover:bg-[#5a9d5e] text-white rounded-xl text-sm font-medium transition-colors flex-shrink-0"
                         >
                           <Download className="w-4 h-4" />
                           <span className="hidden sm:inline">下載</span>
-                          <ExternalLink className="w-3 h-3 sm:hidden" />
+                          <Download className="w-3 h-3 sm:hidden" />
                         </a>
                       </div>
                     );
