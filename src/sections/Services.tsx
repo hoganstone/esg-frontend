@@ -2,45 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Leaf, Users, Building2, Lightbulb, ArrowUpRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const services = [
-  {
-    id: 1,
-    title: '環境管理',
-    subtitle: 'Environmental',
-    description: '協助企業建立環境管理系統，降低碳排放，實現綠色轉型。我們提供碳盤查、能源管理、廢棄物減量等全方位服務。',
-    image: '/service-1.jpg',
-    icon: Leaf,
-  },
-  {
-    id: 2,
-    title: '社會責任',
-    subtitle: 'Social',
-    description: '關注員工福祉、供應鏈管理與社區參與。協助企業建立公平的勞動環境，推動多元共融，創造社會價值。',
-    image: '/service-2.jpg',
-    icon: Users,
-  },
-  {
-    id: 3,
-    title: '公司治理',
-    subtitle: 'Governance',
-    description: '建立透明的治理架構，強化風險管理，確保法規遵循。提升企業誠信與利害關係人信任。',
-    image: '/service-3.jpg',
-    icon: Building2,
-  },
-  {
-    id: 4,
-    title: '永續創新',
-    subtitle: 'Innovation',
-    description: '結合創新技術與商業模式，開發永續產品與服務。協助企業在綠色經濟中建立競爭優勢。',
-    image: '/service-4.jpg',
-    icon: Lightbulb,
-  },
-];
+const serviceImages = ['/service-1.jpg', '/service-2.jpg', '/service-3.jpg', '/service-4.jpg'];
+const serviceIcons = [Leaf, Users, Building2, Lightbulb];
 
 export default function Services() {
+  const { t } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -65,33 +35,33 @@ export default function Services() {
     return () => { triggerRef.current?.kill(); };
   }, []);
 
+  const services = t('services.items', { returnObjects: true }) as { title: string; subtitle: string; description: string }[];
+
   return (
     <section
       id="services"
       ref={sectionRef}
-      className="relative w-full py-20 lg:py-32 bg-white overflow-hidden"
+      className="relative w-full py-20 lg:py-32 bg-white dark:bg-gray-900 overflow-hidden"
     >
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 lg:mb-12">
         <div className="text-center max-w-3xl mx-auto">
           <span className="inline-block text-[#3a7d3e] font-semibold text-sm tracking-wider uppercase mb-3">
-            我們的服務
+            {t('services.tag')}
           </span>
           <h2
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4"
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4"
             style={{ fontFamily: 'Montserrat, sans-serif' }}
           >
-            可持續發展<span className="text-[#3a7d3e]">解決方案</span>
+            {t('services.title')}<span className="text-[#3a7d3e]">{t('services.titleHighlight')}</span>
           </h2>
-          <p className="text-base sm:text-lg text-gray-600">
-            全方位的ESG服務，協助企業實現永續轉型
+          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300">
+            {t('services.desc')}
           </p>
         </div>
       </div>
 
-      {/* Desktop: accordion panels | Mobile: card grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
         {/* Desktop accordion */}
         <div
           ref={cardsRef}
@@ -99,10 +69,10 @@ export default function Services() {
         >
           {services.map((service, index) => {
             const isActive = activeIndex === index;
-            const Icon = service.icon;
+            const Icon = serviceIcons[index];
             return (
               <div
-                key={service.id}
+                key={index}
                 onClick={() => setActiveIndex(index)}
                 onMouseEnter={() => setActiveIndex(index)}
                 className={`relative overflow-hidden rounded-2xl cursor-pointer transition-all duration-500 ease-out ${
@@ -111,7 +81,7 @@ export default function Services() {
                 style={{ opacity: 0 }}
               >
                 <div className="absolute inset-0">
-                  <img src={service.image} alt={service.title} className={`w-full h-full object-cover transition-transform duration-700 ${isActive ? 'scale-110' : 'scale-100'}`} />
+                  <img src={serviceImages[index]} alt={service.title} className={`w-full h-full object-cover transition-transform duration-700 ${isActive ? 'scale-110' : 'scale-100'}`} />
                   <div className={`absolute inset-0 transition-opacity duration-500 ${isActive ? 'bg-black/40' : 'bg-black/60'}`} />
                 </div>
                 <div className="relative h-full flex flex-col justify-end p-8">
@@ -135,14 +105,14 @@ export default function Services() {
 
         {/* Mobile: 2-column card grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:hidden">
-          {services.map((service) => {
-            const Icon = service.icon;
+          {services.map((service, index) => {
+            const Icon = serviceIcons[index];
             return (
               <div
-                key={service.id}
+                key={index}
                 className="relative overflow-hidden rounded-2xl h-56 sm:h-64"
               >
-                <img src={service.image} alt={service.title} className="w-full h-full object-cover" />
+                <img src={serviceImages[index]} alt={service.title} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                 <div className="absolute inset-0 flex flex-col justify-end p-5">
                   <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mb-3">

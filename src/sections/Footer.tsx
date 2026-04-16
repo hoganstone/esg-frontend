@@ -1,43 +1,34 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { 
-  Linkedin, 
-  Facebook, 
-  Twitter, 
+import {
+  Linkedin,
+  Facebook,
+  Twitter,
   Instagram,
   ArrowRight,
   Leaf
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from 'react-i18next';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const footerLinks = {
-  services: [
-    { label: '環境管理', href: '#services' },
-    { label: '社會責任', href: '#services' },
-    { label: '公司治理', href: '#services' },
-    { label: '永續創新', href: '#services' },
-  ],
-  resources: [
-    { label: 'SDGs目標', href: '#sdgs' },
-    { label: 'ESG指南', href: '#esg-concept' },
-    { label: '案例分享', href: '#projects' },
-    { label: '常見問題', href: '#' },
-  ],
-  company: [
-    { label: '關於我們', href: '#about' },
-    { label: '我們的團隊', href: '#' },
-    { label: '加入我們', href: '#' },
-    { label: '聯絡我們', href: '#contact' },
-  ],
+const footerHrefs = {
+  services: ['#services', '#services', '#services', '#services'],
+  resources: ['#sdgs', '#esg-concept', '#projects', '#'],
+  company: ['#about', '#', '#', '#contact'],
 };
 
 export default function Footer() {
+  const { t } = useTranslation();
   const ctaRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
+
+  const scrollToContact = () => {
+    document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const cta = ctaRef.current;
@@ -45,7 +36,7 @@ export default function Footer() {
 
     triggerRef.current = ScrollTrigger.create({
       trigger: cta,
-      start: 'top 90%',
+      start: 'top 95%',
       onEnter: () => {
         gsap.fromTo(cta,
           { y: 60, opacity: 0 },
@@ -55,6 +46,12 @@ export default function Footer() {
       once: true
     });
 
+    // Fallback: if already in view on mount, animate immediately
+    const rect = cta.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+      gsap.set(cta, { opacity: 1, y: 0 });
+    }
+
     return () => {
       if (triggerRef.current) {
         triggerRef.current.kill();
@@ -62,36 +59,42 @@ export default function Footer() {
     };
   }, []);
 
+  const servicesItems = t('footer.links.services.items', { returnObjects: true }) as string[];
+  const resourcesItems = t('footer.links.resources.items', { returnObjects: true }) as string[];
+  const companyItems = t('footer.links.company.items', { returnObjects: true }) as string[];
+
   return (
-    <footer className="relative w-full bg-[#1a3c1a] overflow-hidden">
+    <footer className="relative w-full bg-[#1a3c1a] dark:bg-[#0d1f0d] overflow-hidden">
       {/* CTA Section */}
-      <div 
+      <div
         ref={ctaRef}
         className="relative py-20 lg:py-28"
         style={{ opacity: 0 }}
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 
+          <h2
             className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6"
             style={{ fontFamily: 'Montserrat, sans-serif' }}
           >
-            準備好創造<span className="text-[#5a9d5e]">不同</span>了嗎？
+            {t('footer.cta.title')}<span className="text-[#5a9d5e]">{t('footer.cta.titleHighlight')}</span>{t('footer.cta.titleEnd')}
           </h2>
           <p className="text-lg text-white/70 mb-8 max-w-2xl mx-auto">
-            讓我們攜手合作，為您的企業打造永續發展的未來
+            {t('footer.cta.desc')}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
+            <Button
+              onClick={scrollToContact}
               className="group bg-[#3a7d3e] hover:bg-[#5a9d5e] text-white px-8 py-6 text-lg rounded-full transition-all duration-300"
             >
-              開始合作
+              {t('footer.cta.start')}
               <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button 
+            <Button
+              onClick={scrollToContact}
               variant="outline"
               className="border-white/30 text-white hover:bg-white/10 px-8 py-6 text-lg rounded-full transition-all duration-300"
             >
-              聯絡我們
+              {t('footer.cta.contact')}
             </Button>
           </div>
         </div>
@@ -110,9 +113,9 @@ export default function Footer() {
                 <span className="text-xl font-bold text-white">ESG永續</span>
               </div>
               <p className="text-white/60 text-sm mb-6 leading-relaxed">
-                致力於協助企業實現永續發展目標，創造經濟、環境與社會的三贏局面。
+                {t('footer.brand.desc')}
               </p>
-              
+
               {/* Social Links */}
               <div className="flex gap-3">
                 {[Linkedin, Facebook, Twitter, Instagram].map((Icon, index) => (
@@ -129,15 +132,15 @@ export default function Footer() {
 
             {/* Services */}
             <div>
-              <h3 className="text-white font-semibold mb-4">服務項目</h3>
+              <h3 className="text-white font-semibold mb-4">{t('footer.links.services.title')}</h3>
               <ul className="space-y-3">
-                {footerLinks.services.map((link, index) => (
+                {servicesItems.map((label, index) => (
                   <li key={index}>
-                    <a 
-                      href={link.href}
+                    <a
+                      href={footerHrefs.services[index]}
                       className="text-white/60 hover:text-[#5a9d5e] transition-colors text-sm"
                     >
-                      {link.label}
+                      {label}
                     </a>
                   </li>
                 ))}
@@ -146,15 +149,15 @@ export default function Footer() {
 
             {/* Resources */}
             <div>
-              <h3 className="text-white font-semibold mb-4">資源中心</h3>
+              <h3 className="text-white font-semibold mb-4">{t('footer.links.resources.title')}</h3>
               <ul className="space-y-3">
-                {footerLinks.resources.map((link, index) => (
+                {resourcesItems.map((label, index) => (
                   <li key={index}>
-                    <a 
-                      href={link.href}
+                    <a
+                      href={footerHrefs.resources[index]}
                       className="text-white/60 hover:text-[#5a9d5e] transition-colors text-sm"
                     >
-                      {link.label}
+                      {label}
                     </a>
                   </li>
                 ))}
@@ -163,15 +166,15 @@ export default function Footer() {
 
             {/* Company */}
             <div>
-              <h3 className="text-white font-semibold mb-4">關於公司</h3>
+              <h3 className="text-white font-semibold mb-4">{t('footer.links.company.title')}</h3>
               <ul className="space-y-3">
-                {footerLinks.company.map((link, index) => (
+                {companyItems.map((label, index) => (
                   <li key={index}>
-                    <a 
-                      href={link.href}
+                    <a
+                      href={footerHrefs.company[index]}
                       className="text-white/60 hover:text-[#5a9d5e] transition-colors text-sm"
                     >
-                      {link.label}
+                      {label}
                     </a>
                   </li>
                 ))}
@@ -180,14 +183,14 @@ export default function Footer() {
 
             {/* Newsletter */}
             <div className="col-span-2 md:col-span-4 lg:col-span-1">
-              <h3 className="text-white font-semibold mb-4">訂閱電子報</h3>
+              <h3 className="text-white font-semibold mb-4">{t('footer.newsletter.title')}</h3>
               <p className="text-white/60 text-sm mb-4">
-                獲取最新的永續發展資訊與趨勢
+                {t('footer.newsletter.desc')}
               </p>
               <div className="flex gap-2">
-                <Input 
+                <Input
                   type="email"
-                  placeholder="您的Email"
+                  placeholder={t('footer.newsletter.placeholder')}
                   className="bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-[#3a7d3e]"
                 />
                 <Button className="bg-[#3a7d3e] hover:bg-[#5a9d5e] px-4">
@@ -204,17 +207,17 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-white/40 text-sm">
-              © 2024 ESG永續發展. 保留所有權利.
+              {t('footer.bottom.copyright')}
             </p>
             <div className="flex gap-6">
               <a href="#" className="text-white/40 hover:text-white/60 text-sm transition-colors">
-                隱私政策
+                {t('footer.bottom.privacy')}
               </a>
               <a href="#" className="text-white/40 hover:text-white/60 text-sm transition-colors">
-                使用條款
+                {t('footer.bottom.terms')}
               </a>
               <a href="#" className="text-white/40 hover:text-white/60 text-sm transition-colors">
-                Cookie設定
+                {t('footer.bottom.cookies')}
               </a>
             </div>
           </div>

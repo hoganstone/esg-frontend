@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .will-change-transform {
+    will-change: transform;
+  }
+  .perspective-800 {
+    perspective: 800px;
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

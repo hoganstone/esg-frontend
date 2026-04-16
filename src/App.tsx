@@ -3,8 +3,9 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './App.css';
 
-// Sections
+import ScrollProgress from './components/ScrollProgress';
 import Navigation from './sections/Navigation';
+import Contact from './sections/Contact';
 import Hero from './sections/Hero';
 import About from './sections/About';
 import SDGs from './sections/SDGs';
@@ -16,63 +17,65 @@ import Projects from './sections/Projects';
 import Testimonials from './sections/Testimonials';
 import Footer from './sections/Footer';
 
-// Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
 
 function App() {
   useEffect(() => {
-    // Configure ScrollTrigger defaults
-    ScrollTrigger.defaults({
-      toggleActions: 'play none none reverse',
+    // Global GSAP config
+    gsap.config({ nullTargetWarn: false });
+
+    ScrollTrigger.config({ limitCallbacks: true });
+
+    // Smooth scroll on anchor links
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const href = (anchor as HTMLAnchorElement).getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
     });
 
-    // Refresh ScrollTrigger on load
+    // Batch animate all section headings with text reveal
+    ScrollTrigger.batch('[data-reveal]', {
+      onEnter: (els) => {
+        gsap.fromTo(els,
+          { y: 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: 'power3.out' }
+        );
+      },
+      once: true,
+      start: 'top 90%',
+    });
+
     ScrollTrigger.refresh();
 
     return () => {
-      // Clean up all ScrollTriggers on unmount
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      ScrollTrigger.getAll().forEach(t => t.kill());
     };
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-white">
-      {/* Navigation */}
+    <div className="relative min-h-screen bg-white dark:bg-gray-900">
+      <ScrollProgress />
       <Navigation />
-      
-      {/* Main Content */}
       <main>
-        {/* Hero Section */}
         <section id="hero">
           <Hero />
         </section>
-        
-        {/* About Section */}
         <About />
-        
-        {/* SDGs Section */}
         <SDGs />
-        
-        {/* ESG Concept Section */}
         <ESGConcept />
-        
-        {/* Services Section */}
         <Services />
-        
-        {/* Stats Section */}
         <Stats />
-        
-        {/* Why Choose Us Section */}
         <WhyChooseUs />
-        
-        {/* Projects Section */}
         <Projects />
-        
-        {/* Testimonials Section */}
         <Testimonials />
+        <Contact />
       </main>
-      
-      {/* Footer */}
       <Footer />
     </div>
   );

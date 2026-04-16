@@ -2,145 +2,143 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Quote, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const testimonials = [
-  {
-    id: 1,
-    content: '卓越的服務和堅定的承諾。他們協助我們建立了完整的ESG架構，讓我們在永續發展的道路上更加堅定。',
-    author: '張明華',
-    title: '永續長',
-    company: '科技製造業',
-    rating: 5
-  },
-  {
-    id: 2,
-    content: '真正理解可持續發展的深層意義。不僅提供專業建議，更協助我們將理念落實到日常營運中。',
-    author: '李雅芳',
-    title: '人資總監',
-    company: '金融服務業',
-    rating: 5
-  },
-  {
-    id: 3,
-    content: '我們ESG旅程中的寶貴夥伴。專業團隊、豐富經驗，協助我們達成多項永續目標。',
-    author: '王建國',
-    title: '營運長',
-    company: '零售業',
-    rating: 5
-  },
-  {
-    id: 4,
-    content: '從策略規劃到執行落地，全程專業陪伴。讓我們的永續報告獲得國際認可。',
-    author: '陳思穎',
-    title: '公關經理',
-    company: '食品業',
-    rating: 5
-  }
-];
+const MARQUEE_SPEED = 0.55;
 
 export default function Testimonials() {
+  const { t } = useTranslation();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const xPos = useRef(0);
+  const paused = useRef(false);
+  const tickerRef = useRef<gsap.TickerCallback | null>(null);
+
+  const testimonials = t('testimonials.items', { returnObjects: true }) as {
+    content: string;
+    author: string;
+    title: string;
+    company: string;
+  }[];
+
+  const items = [...testimonials, ...testimonials, ...testimonials];
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    triggerRef.current = ScrollTrigger.create({
-      trigger: track,
-      start: 'top 85%',
-      onEnter: () => {
-        gsap.fromTo(track.children,
-          { y: 40, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: 'power3.out' }
+    const ctx = gsap.context(() => {
+      if (titleRef.current) {
+        gsap.fromTo(titleRef.current.children,
+          { y: 50, opacity: 0 },
+          {
+            y: 0, opacity: 1, duration: 0.8, stagger: 0.12, ease: 'power3.out',
+            scrollTrigger: { trigger: titleRef.current, start: 'top 80%', once: true },
+          }
         );
-      },
-      once: true
-    });
+      }
+
+      const track = trackRef.current;
+      if (!track) return;
+
+      gsap.delayedCall(0.5, () => {
+        const segmentWidth = track.scrollWidth / 3;
+        tickerRef.current = () => {
+          if (paused.current) return;
+          xPos.current -= MARQUEE_SPEED;
+          if (Math.abs(xPos.current) >= segmentWidth) xPos.current = 0;
+          gsap.set(track, { x: xPos.current });
+        };
+        gsap.ticker.add(tickerRef.current);
+      });
+    }, sectionRef);
 
     return () => {
-      if (triggerRef.current) {
-        triggerRef.current.kill();
-      }
+      ctx.revert();
+      if (tickerRef.current) gsap.ticker.remove(tickerRef.current);
     };
   }, []);
 
   return (
-    <section 
+    <section
       id="testimonials"
       ref={sectionRef}
-      className="relative w-full py-24 lg:py-32 bg-[#f5f7f5] overflow-hidden"
+      className="relative w-full py-24 lg:py-32 bg-[#f5f7f5] dark:bg-gray-800 overflow-hidden"
     >
-      {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#d7f7d7] rounded-full blur-3xl opacity-30 -translate-y-1/2 translate-x-1/2" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-[#d7f7d7] dark:bg-[#1a3c1a] rounded-full blur-3xl opacity-30 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#3a7d3e]/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="inline-block text-[#3a7d3e] font-semibold text-sm tracking-wider uppercase mb-4">
-            客戶評價
+        <div ref={titleRef} className="text-center max-w-3xl mx-auto mb-16">
+          <span className="inline-block text-[#3a7d3e] font-semibold text-sm tracking-wider uppercase mb-4" style={{ opacity: 0 }}>
+            {t('testimonials.tag')}
           </span>
-          <h2 
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6"
-            style={{ fontFamily: 'Montserrat, sans-serif' }}
+          <h2
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6"
+            style={{ fontFamily: 'Montserrat, sans-serif', opacity: 0 }}
           >
-            聽聽他們怎麼<span className="text-[#3a7d3e]">說</span>
+            {t('testimonials.title')}<span className="text-[#3a7d3e]">{t('testimonials.titleHighlight')}</span>
           </h2>
-          <p className="text-lg text-gray-600">
-            來自各產業客戶的真實回饋
+          <p className="text-lg text-gray-600 dark:text-gray-300" style={{ opacity: 0 }}>
+            {t('testimonials.desc')}
           </p>
         </div>
+      </div>
 
-        {/* Testimonials Grid */}
-        <div 
+      {/* Full-bleed marquee */}
+      <div
+        className="relative overflow-hidden"
+        onMouseEnter={() => { paused.current = true; }}
+        onMouseLeave={() => { paused.current = false; }}
+      >
+        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-r from-[#f5f7f5] dark:from-gray-800 to-transparent" />
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-l from-[#f5f7f5] dark:from-gray-800 to-transparent" />
+
+        <div
           ref={trackRef}
-          className="grid md:grid-cols-2 gap-6"
+          className="flex gap-5 will-change-transform py-4 px-4"
+          style={{ width: 'max-content' }}
         >
-          {testimonials.map((testimonial) => (
+          {items.map((testimonial, id) => (
             <div
-              key={testimonial.id}
-              className="group relative bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300"
-              style={{ opacity: 0 }}
+              key={id}
+              className="group relative bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 flex-shrink-0 w-[340px] sm:w-[380px]"
             >
-              {/* Quote icon */}
-              <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-[#d7f7d7] flex items-center justify-center group-hover:bg-[#3a7d3e] transition-colors">
-                <Quote className="w-6 h-6 text-[#3a7d3e] group-hover:text-white transition-colors" />
-              </div>
-
-              {/* Rating */}
               <div className="flex gap-1 mb-4">
-                {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="w-5 h-5 fill-[#fcc30b] text-[#fcc30b]" />
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-4 h-4 fill-[#fcc30b] text-[#fcc30b]" />
                 ))}
               </div>
 
-              {/* Content */}
-              <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                "{testimonial.content}"
+              <div className="absolute top-6 right-6 w-10 h-10 rounded-full bg-[#d7f7d7] dark:bg-[#1a3c1a] flex items-center justify-center group-hover:bg-[#3a7d3e] transition-colors duration-300">
+                <Quote className="w-5 h-5 text-[#3a7d3e] group-hover:text-white transition-colors duration-300" />
+              </div>
+
+              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6 text-sm line-clamp-4">
+                &ldquo;{testimonial.content}&rdquo;
               </p>
 
-              {/* Author */}
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#3a7d3e] to-[#5a9d5e] flex items-center justify-center text-white font-bold text-lg">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#3a7d3e] to-[#5a9d5e] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                   {testimonial.author[0]}
                 </div>
                 <div>
-                  <div className="font-semibold text-gray-900">{testimonial.author}</div>
-                  <div className="text-sm text-gray-500">
+                  <div className="font-semibold text-gray-900 dark:text-white text-sm">{testimonial.author}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
                     {testimonial.title} · {testimonial.company}
                   </div>
                 </div>
               </div>
 
-              {/* Bottom accent */}
-              <div className="absolute bottom-0 left-0 w-0 h-1 bg-[#3a7d3e] rounded-b-2xl transition-all duration-300 group-hover:w-full" />
+              <div className="absolute bottom-0 left-0 w-0 h-1 bg-[#3a7d3e] rounded-b-2xl transition-all duration-500 group-hover:w-full" />
             </div>
           ))}
         </div>
       </div>
+
+      <p className="text-center text-xs text-gray-400 dark:text-gray-600 mt-6 px-4">
+        {t('testimonials.pauseHint', '滑鼠移入暫停自動捲動')}
+      </p>
     </section>
   );
 }
